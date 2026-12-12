@@ -94,7 +94,7 @@ func (c classifier) localClass(tn *types.TypeName, st *types.Struct) Class {
 // decide returns the class of a struct of type st that has a parse
 // function when parsed is true, and a method with a pointer receiver when
 // pointerMethod is true.
-func (c classifier) decide(st *types.Struct, parsed, pointerMethod bool) Class {
+func (c classifier) decide(st *types.Struct, parsed bool, pointerMethod bool) Class {
 	switch {
 	case st.NumFields() == 0:
 		return ClassEmpty
@@ -265,10 +265,17 @@ func (c classifier) holdsValue(t types.Type) bool {
 	case *types.Map:
 		return c.holdsValue(u.Key()) || c.holdsValue(u.Elem())
 	case *types.Struct:
-		for f := range u.Fields() {
-			if c.holdsValue(f.Type()) {
-				return true
-			}
+		return c.structHoldsValue(u)
+	}
+	return false
+}
+
+// structHoldsValue reports whether a field of st, an unnamed struct, holds a
+// value.
+func (c classifier) structHoldsValue(st *types.Struct) bool {
+	for f := range st.Fields() {
+		if c.holdsValue(f.Type()) {
+			return true
 		}
 	}
 	return false

@@ -38,6 +38,9 @@ type Port interface{ Get() int }
 // Value is a value struct.
 type Value struct{ N int } // want "struct Value: value, parse function false" "field N: value-safe"
 
+// Alias is another name for Value, and declares no struct of its own.
+type Alias = Value
+
 // Empty has no fields.
 type Empty struct{} // want "struct Empty: empty, parse function false"
 

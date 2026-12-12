@@ -169,11 +169,7 @@ func run(pass *analysis.Pass) (any, error) {
 		if !ok {
 			continue
 		}
-		tn, ok := pass.TypesInfo.Defs[spec.Name].(*types.TypeName)
-		if !ok || tn.IsAlias() {
-			continue
-		}
-		st, ok := tn.Type().Underlying().(*types.Struct)
+		tn, st, ok := declaredStruct(pass.TypesInfo, spec)
 		if !ok {
 			continue
 		}
@@ -184,6 +180,21 @@ func run(pass *analysis.Pass) (any, error) {
 		}
 	}
 	return Result{Structs: structs, c: c}, nil
+}
+
+// declaredStruct returns the name of the type spec declares and its
+// underlying type, and reports false when that isn't a struct type or spec
+// declares an alias.
+func declaredStruct(info *types.Info, spec *ast.TypeSpec) (*types.TypeName, *types.Struct, bool) {
+	tn, ok := info.Defs[spec.Name].(*types.TypeName)
+	if !ok || tn.IsAlias() {
+		return nil, nil, false
+	}
+	st, ok := tn.Type().Underlying().(*types.Struct)
+	if !ok {
+		return nil, nil, false
+	}
+	return tn, st, true
 }
 
 // isStandard reports whether the package being analyzed is the standard

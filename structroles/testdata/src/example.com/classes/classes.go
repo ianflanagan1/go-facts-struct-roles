@@ -25,6 +25,9 @@ type Nested struct { // want Nested:`&\{record\}`
 // collection, though it has no parse function.
 type Point struct{ X, Y int } // want Point:`&\{value\}`
 
+// Alias is another name for Point, which is the type that gets the fact.
+type Alias = Point
+
 // Port is a named int, which isn't a struct and gets no fact.
 type Port int
 
